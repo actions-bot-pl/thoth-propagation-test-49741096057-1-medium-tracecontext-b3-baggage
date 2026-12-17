@@ -1,0 +1,23 @@
+name: 'Deploy OpenTelemetry'
+on:
+  push:
+    branches: main
+    paths:
+      - .github/workflows/**
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: otel-deploy-job-${{ github.ref_name }}
+    steps:
+      - uses: plengauer/Thoth/actions/instrument/deploy@5ae97ab9cdabc137ca799cf4148c687aae5a9e81
+        env:
+          OTEL_EXPORTER_OTLP_ENDPOINT: '${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}'
+          OTEL_EXPORTER_OTLP_HEADERS: '${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}'
+          OTEL_PROPAGATORS: tracecontext,b3,baggage
+          OTEL_GITHUB_INSTALL_PACKAGE_URL: https://github.com/actions-bot-pl/thoth-propagation-test-49741096057-1-medium-tracecontext-b3-baggage/releases/download/package/opentelemetry-shell_5.69.0_amd64.deb
+          OTEL_SERVICE_NAME: Thoth Test
+        with:
+          github_token: '${{ secrets.DEPLOY_OBSERVABILITY_TOKEN }}' # TODO configure a token that has permissions to push contents and open pull requests
+          job_level_trace_detail_level: medium # one of low, medium, high, or max
+          job_level_instrumentation_step_id: instrumentation

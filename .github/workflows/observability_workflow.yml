@@ -9,6 +9,8 @@ on:
       - Copilot code review
       - Copilot setup steps
       - OpenAI Codex
+      - Relay push to repository dispatch
+      - Relay workflow run to push
     types:
       - completed
 jobs:

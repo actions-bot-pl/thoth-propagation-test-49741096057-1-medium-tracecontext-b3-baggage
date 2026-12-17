@@ -9,7 +9,23 @@ jobs:
   create-issue:
     runs-on: ubuntu-latest
     steps:
+      - uses: plengauer/opentelemetry-github/actions/instrument/job@5ae97ab9cdabc137ca799cf4148c687aae5a9e81
+        env:
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
+          OTEL_PROPAGATORS: tracecontext,b3,baggage
+          OTEL_GITHUB_INSTALL_PACKAGE_URL: https://github.com/actions-bot-pl/thoth-propagation-test-49741096057-1-medium-tracecontext-b3-baggage/releases/download/package/opentelemetry-shell_5.69.0_amd64.deb
+          OTEL_SERVICE_NAME: Thoth Test
+        with:
+          is_finally_job: true
+          secrets_to_redact: |-
+            ${{ github.token }}
+            ${{ secrets.DEPLOY_OBSERVABILITY_TOKEN }}
+          trace_detail_level: medium
+        id: instrumentation
       - env:
           GH_TOKEN: ${{ secrets.DEPLOY_OBSERVABILITY_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: gh issue create --title "Relay issue $GITHUB_RUN_ID" --body "Created by Relay push to issue open"
+    permissions:
+      actions: read

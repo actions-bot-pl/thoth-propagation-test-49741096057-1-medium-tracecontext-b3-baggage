@@ -7,6 +7,20 @@ jobs:
   close-pr:
     runs-on: ubuntu-latest
     steps:
+      - uses: plengauer/opentelemetry-github/actions/instrument/job@5ae97ab9cdabc137ca799cf4148c687aae5a9e81
+        env:
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
+          OTEL_PROPAGATORS: tracecontext,b3,baggage
+          OTEL_GITHUB_INSTALL_PACKAGE_URL: https://github.com/actions-bot-pl/thoth-propagation-test-49741096057-1-medium-tracecontext-b3-baggage/releases/download/package/opentelemetry-shell_5.69.0_amd64.deb
+          OTEL_SERVICE_NAME: Thoth Test
+        with:
+          is_finally_job: true
+          secrets_to_redact: |-
+            ${{ github.token }}
+            ${{ secrets.DEPLOY_OBSERVABILITY_TOKEN }}
+          trace_detail_level: medium
+        id: instrumentation
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -17,3 +31,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: gh pr close "$NUMBER"
+    permissions:
+      actions: read

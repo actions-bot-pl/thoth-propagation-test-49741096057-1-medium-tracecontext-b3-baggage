@@ -9,11 +9,37 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     steps:
+      - uses: plengauer/opentelemetry-github/actions/instrument/job@5ae97ab9cdabc137ca799cf4148c687aae5a9e81
+        env:
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
+          OTEL_PROPAGATORS: tracecontext,b3,baggage
+          OTEL_GITHUB_INSTALL_PACKAGE_URL: https://github.com/actions-bot-pl/thoth-propagation-test-49741096057-1-medium-tracecontext-b3-baggage/releases/download/package/opentelemetry-shell_5.69.0_amd64.deb
+          OTEL_SERVICE_NAME: Thoth Test
+        with:
+          secrets_to_redact: ${{ github.token }}
+          trace_detail_level: medium
+        id: instrumentation
       - run: echo prepare
+    permissions:
+      actions: read
   push:
     needs: prepare
     runs-on: ubuntu-latest
     steps:
+      - uses: plengauer/opentelemetry-github/actions/instrument/job@5ae97ab9cdabc137ca799cf4148c687aae5a9e81
+        env:
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
+          OTEL_PROPAGATORS: tracecontext,b3,baggage
+          OTEL_GITHUB_INSTALL_PACKAGE_URL: https://github.com/actions-bot-pl/thoth-propagation-test-49741096057-1-medium-tracecontext-b3-baggage/releases/download/package/opentelemetry-shell_5.69.0_amd64.deb
+          OTEL_SERVICE_NAME: Thoth Test
+        with:
+          secrets_to_redact: |-
+            ${{ github.token }}
+            ${{ secrets.DEPLOY_OBSERVABILITY_TOKEN }}
+          trace_detail_level: medium
+        id: instrumentation
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] credentials are needed to push
         with:
           token: ${{ secrets.DEPLOY_OBSERVABILITY_TOKEN }}
@@ -36,3 +62,5 @@ jobs:
           echo "github_actions=${GITHUB_ACTIONS:-} runtime_token=${ACTIONS_RUNTIME_TOKEN:+set} results_url=${ACTIONS_RESULTS_URL:+set} functions=${OTEL_SHELL_GITHUB_FUNCTIONS:-} traceparent=${TRACEPARENT:-} propagators=${OTEL_PROPAGATORS:-}"
           echo "pushed commit $(git rev-parse HEAD)"
           gh cache list --repo "$GITHUB_REPOSITORY" --key "opentelemetry context" || true
+    permissions:
+      actions: read
